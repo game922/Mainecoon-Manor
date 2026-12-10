@@ -1,0 +1,38 @@
+/* kitten cards: home "find your match" + /kittens/ list */
+(function () {
+  var M = window.MCM, esc = M.esc;
+  var LABEL = { available: 'Available', reserved: 'Reserved', soon: 'Coming soon', sold: 'Went home' };
+  function palette(coat) {
+    var c = (coat || '').toLowerCase();
+    return /silver/.test(c) ? 'silver' : /red|ginger|orange/.test(c) ? 'red' : /black|smoke/.test(c) ? 'smoke' : /cream|white/.test(c) ? 'cream' : /blue|grey|gray/.test(c) ? 'blue' : 'tabby';
+  }
+  function card(k, i) {
+    var a = document.createElement('a'); a.className = 'kcard reveal'; a.href = '/kitten/?id=' + k.id; a.style.setProperty('--dl', Math.min(i, 5) * .06 + 's');
+    var img = k.photos && k.photos[0] ? '<img src="' + M.photo(k.photos[0]) + '" alt="' + esc(k.name) + ', Maine Coon kitten" loading="lazy" decoding="async">' : MCMArt.svg(palette(k.coat), 'Illustration of ' + k.name);
+    a.innerHTML = '<div class="kimg"><span class="badge ' + esc(k.status) + '">' + esc(LABEL[k.status] || k.status) + '</span>' + img + '</div><div class="kbody"><h3>' + esc(k.name) + '</h3><div class="meta">' + [k.sex, k.coat, k.age].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div><p>' + esc(k.description || '') + '</p><span class="more">Meet ' + esc(k.name) + ' &rarr;</span></div>';
+    return a;
+  }
+  function empty(msg, sub) { return '<div class="empty"><h3>' + msg + '</h3><p style="margin:0">' + sub + '</p></div>'; }
+  var feat = M.$('#featured'), grid = M.$('#kitten-grid'), all = [];
+  if (!feat && !grid) return;
+  M.api('kittens').then(function (j) {
+    all = j.kittens || [];
+    if (feat) {
+      feat.innerHTML = '';
+      var list = all.filter(function (k) { return k.status === 'available' || k.status === 'soon'; }).concat(all).filter(function (k, i, a) { return a.indexOf(k) === i; }).slice(0, 3);
+      if (!list.length) feat.innerHTML = empty('New kittens are on the way', 'Chat with Lucy to hear about upcoming litters.');
+      list.forEach(function (k, i) { feat.appendChild(card(k, i)); }); M.reveal(feat);
+    }
+    if (grid) draw('all');
+  }).catch(function () {
+    var m = empty('Kittens will appear here soon', 'Please check back shortly, or chat with Lucy.');
+    if (feat) feat.innerHTML = m; if (grid) grid.innerHTML = m;
+  });
+  function draw(f) {
+    grid.innerHTML = '';
+    var list = all.filter(function (k) { return f === 'all' || k.status === f; });
+    if (!list.length) grid.innerHTML = empty(all.length ? 'No kittens in this group right now' : 'New kittens are on the way', 'Chat with Lucy to hear about upcoming litters.');
+    list.forEach(function (k, i) { grid.appendChild(card(k, i)); }); M.reveal(grid);
+  }
+  M.$$('[data-filter]').forEach(function (b) { b.addEventListener('click', function () { M.$$('[data-filter]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(b.dataset.filter); }); });
+})();
