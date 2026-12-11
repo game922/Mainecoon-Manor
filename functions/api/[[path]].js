@@ -33,6 +33,7 @@ const withPhotos = d => { let a = []; try { a = JSON.parse(d.photos || '[]'); } 
 const STATUS = ['available', 'reserved', 'soon', 'sold', 'hidden'];
 const cleanKitten = b => ({ name: t(b.name, 60), coat: t(b.coat, 40), sex: t(b.sex, 20), age: t(b.age, 40), price: t(b.price, 30), status: STATUS.includes(b.status) ? b.status : 'available', description: t(b.description, 800), ...photoSet(b) });
 const cleanReview = b => ({ owner_name: t(b.owner_name, 60), kitten_name: t(b.kitten_name, 60), detail: t(b.detail, 80), quote: t(b.quote, 900), photo: keyOk(b.photo) ? b.photo : '' });
+const PHOTO_KEYS = ['hero_photo', 'story_1', 'story_2', 'story_3', 'meet_1', 'meet_2', 'meet_3', 'about_photo'];
 const SETTING_KEYS = ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'];
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const nf = () => json({ error: 'Not found' }, 404);
@@ -165,10 +166,11 @@ export async function onRequest({ request, env, waitUntil }) {
             if (v) await db.prepare('INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, v).run();
             else await db.prepare('DELETE FROM settings WHERE k=?').bind(k).run();
           }
-          if ('hero_photo' in b) {
-            const cur = (await db.prepare("SELECT v FROM settings WHERE k='hero_photo'").first()) || {}, nk = keyOk(b.hero_photo) ? b.hero_photo : '';
-            if (nk) await db.prepare("INSERT INTO settings (k,v) VALUES ('hero_photo',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(nk).run();
-            else await db.prepare("DELETE FROM settings WHERE k='hero_photo'").run();
+          for (const k of PHOTO_KEYS) {
+            if (!(k in b)) continue;
+            const cur = (await db.prepare('SELECT v FROM settings WHERE k=?').bind(k).first()) || {}, nk = keyOk(b[k]) ? b[k] : '';
+            if (nk) await db.prepare('INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, nk).run();
+            else await db.prepare('DELETE FROM settings WHERE k=?').bind(k).run();
             if (cur.v && cur.v !== nk && R) await R.delete(cur.v);
           }
           return json({ ok: true });
