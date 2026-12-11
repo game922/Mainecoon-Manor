@@ -5,7 +5,7 @@
   var cv = document.getElementById('portrait');
   if (!cv || !window.MCMArt) return;
   var stage = cv.parentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var SAMPLE = 480, gl = null, prog = null, buf = null, count = 0, U = {}, A = {}, src = null;
+  var SAMPLE = 640, gl = null, prog = null, buf = null, count = 0, U = {}, A = {}, src = null;
   var W = 0, H = 0, S = 0, dpr = 1, visible = true, running = false, t0 = 0, asmStart = 0;
   var ptr = { x: 9, y: 9, tx: 9, ty: 9, on: false }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, lastMove = 0;
 
@@ -62,7 +62,7 @@
   }
   function build() {
     if (!src || !gl) return;
-    var px = src.data, n = src.n, N = (W < 620 || H < 380) ? 21000 : 44000, valid = 0, i;
+    var px = src.data, n = src.n, N = (W < 620 || H < 380) ? 34000 : 72000, valid = 0, i;
     for (i = 3; i < px.length; i += 4) if (px[i] > 40) valid++;
     var prob = Math.min(1, N / Math.max(1, valid)), home = [], col = [], mm = [];
     var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(7);
@@ -74,7 +74,8 @@
       var lift = .1 + .95 * Math.pow(lum, .8) / Math.max(lum, .05) * lum; var bo = 1.12;
       var sat = 1.35, cr = lum + (r - lum) * sat, cg = lum + (g - lum) * sat, cb = lum + (b - lum) * sat, ct = function (c) { c = Math.max(0, Math.min(1, c)); return Math.min(1, Math.pow(c, .8) * 1.12 + .02); }, ey = Math.max(r, g, b) - Math.min(r, g, b) > .38 && r > .5 ? 1 : 0;
       if (ey) { cr = Math.min(1, cr * 1.25); cg = Math.min(1, cg * 1.25); cb *= 1.1; }
-      col.push(ct(cr), ct(cg), ct(cb));
+      var rim = al < .75 ? (1 - al / .75) * .4 : 0;
+      col.push(ct(cr) * (1 - rim) + rim, ct(cg) * (1 - rim) + rim * .72, ct(cb) * (1 - rim) + rim * .4);
       home.push(u * .98, v * .98);
       mm.push((lum - .45) * .9 + (1 - rad) * .45, (.75 + rnd() * .75) * (ey ? 1.35 : 1), rnd(), rnd() * .55 + rad * .25);
     }
@@ -106,7 +107,7 @@
     tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06;
     ptr.x += (ptr.tx - ptr.x) * .22; ptr.y += (ptr.ty - ptr.y) * .22;
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(U.uT, tt); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uS, S); gl.uniform1f(U.uPx, dpr * S * .0064 * 2);
+    gl.uniform1f(U.uT, tt); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uS, S); gl.uniform1f(U.uPx, dpr * S * .0056 * 2);
     gl.uniform1f(U.uPR, W < 620 ? .5 : .42); gl.uniform2f(U.uRes, W, H); gl.uniform2f(U.uPtr, ptr.x, ptr.y); gl.uniform2f(U.uTilt, tilt.x, tilt.y);
     gl.drawArrays(gl.POINTS, 0, count);
     if (!cv.classList.contains('ready')) cv.classList.add('ready');
@@ -123,7 +124,7 @@
   /* ---- 2D fallback (no WebGL) ---- */
   function fallback() {
     var c2 = cv.getContext('2d'); if (!c2) return; resize(); var s = Math.min(W, H);
-    var a = MCMArt.canvas('hero', 560); c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.drawImage(a, (W - s) / 2, (H - s) / 2, s, s); cv.classList.add('ready');
+    var a = MCMArt.canvas('hero', 900); c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.drawImage(a, (W - s) / 2, (H - s) / 2, s, s); cv.classList.add('ready');
   }
 
   function init(img) {
@@ -139,7 +140,7 @@
     } catch (e) { console.warn('particle portrait fallback', e); fallback(); }
   }
 
-  function builtIn() { var c = MCMArt.canvas('hero', 560); return c; }
+  function builtIn() { var c = MCMArt.canvas('hero', 900); return c; }
   function go() {
     var done = false, use = function (img) { if (done) return; done = true; init(img); };
     var s = window.MCM && MCM.settings ? MCM.settings() : Promise.resolve({});

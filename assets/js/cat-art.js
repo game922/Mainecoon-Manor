@@ -23,7 +23,7 @@
     var base = rgb(P.base), dark = rgb(P.dark), light = rgb(P.light), ruffC = rgb(P.ruff), muz = rgb(P.muzzle), stripe = rgb(P.stripe), ear = rgb(P.ear);
     function ell(x, y, cx, cy, rx, ry) { var a = (x - cx) / rx, b = (y - cy) / ry; return a * a + b * b; }
     function strokes(n, sample, flow, len, w, col, alpha, curve) {
-      n = Math.round(n * q * q * 1.2);
+      n = Math.round(n * q * q * 1.2 * (size > 700 ? 1.7 : 1));
       for (var i = 0; i < n; i++) {
         var s = sample(); if (!s) continue; var x = s[0], y = s[1], a = flow(x, y) + (r() - .5) * .55, L = len * (.55 + r() * .9), cv = (r() - .5) * (curve || .35) * L;
         g.globalAlpha = alpha * (.55 + r() * .45); g.strokeStyle = col(x, y); g.lineWidth = w * (.6 + r() * .9);
