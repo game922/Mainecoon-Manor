@@ -50,44 +50,19 @@
   }
   window.MCM.reveal = reveal; reveal();
 
-  /* hero depth: smoothed pointer + scroll + gentle idle drift (also on touch screens) */
+  /* hero depth (mouse only) */
   var hero = $('.hero');
-  if (hero && !reduce) {
-    var tx = 0, ty = 0, cx = 0, cy = 0, sy = 0, last = 0, on = true, t0 = performance.now();
-    hero.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var r = hero.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; last = performance.now(); });
-    hero.addEventListener('pointerleave', function () { last = 0; });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { on = en[0].isIntersecting; if (on) loop(); }).observe(hero);
-    var loop = function () {
-      if (!on) return;
-      var now = performance.now(), idle = now - last > 2500;
-      if (idle) { var t = (now - t0) / 1000; tx = Math.sin(t * .35) * .5; ty = Math.cos(t * .27) * .3; }
-      cx += (tx - cx) * .06; cy += (ty - cy) * .06;
-      var h = hero.offsetHeight || 1, p = Math.min(1, Math.max(0, scrollY / h));
-      sy += (p - sy) * .12;
-      hero.style.setProperty('--mx', cx.toFixed(4)); hero.style.setProperty('--my', cy.toFixed(4)); hero.style.setProperty('--sy', sy.toFixed(4));
-      requestAnimationFrame(loop);
-    };
-    loop();
-  }
-
-  /* 3D tilt on cards (mouse) */
-  if (fine && !reduce) {
-    document.addEventListener('pointermove', function (e) {
-      var el = e.target.closest && e.target.closest('.kcard,.stack,.rcard,.cine-art'); if (!el) return;
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 11).toFixed(2) + 'deg');
+  if (hero && fine && !reduce) {
+    var raf = 0, tx = 0, ty = 0;
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
+      if (!raf) raf = requestAnimationFrame(function () { raf = 0; hero.style.setProperty('--mx', tx.toFixed(3)); hero.style.setProperty('--my', ty.toFixed(3)); });
     });
-    document.addEventListener('pointerout', function (e) { var el = e.target.closest && e.target.closest('.kcard,.stack,.rcard,.cine-art'); if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } });
   }
 
   /* contact info saved in the admin appears wherever it is needed */
   loadSettings().then(function (s) {
     var any = false;
-    $$('[data-slot]').forEach(function (el) {
-      var k = s[el.dataset.slot]; if (!k) return;
-      el.classList.add('real'); el.dataset.done = 1; if (el.style.width) el.style.cssText = 'width:100%;height:100%';
-      el.innerHTML = '<img src="/api/photos/' + k + '" alt="Maine Coon from Maine Coon Manor" loading="lazy" decoding="async">';
-    });
     $$('[data-set]').forEach(function (el) {
       var v = s[el.dataset.set]; if (!v) return; any = true;
       var pre = el.dataset.pre || '', val = v;
