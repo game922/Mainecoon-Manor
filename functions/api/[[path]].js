@@ -165,6 +165,12 @@ export async function onRequest({ request, env, waitUntil }) {
             if (v) await db.prepare('INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, v).run();
             else await db.prepare('DELETE FROM settings WHERE k=?').bind(k).run();
           }
+          if ('hero_photo' in b) {
+            const cur = (await db.prepare("SELECT v FROM settings WHERE k='hero_photo'").first()) || {}, nk = keyOk(b.hero_photo) ? b.hero_photo : '';
+            if (nk) await db.prepare("INSERT INTO settings (k,v) VALUES ('hero_photo',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(nk).run();
+            else await db.prepare("DELETE FROM settings WHERE k='hero_photo'").run();
+            if (cur.v && cur.v !== nk && R) await R.delete(cur.v);
+          }
           return json({ ok: true });
         }
       }
