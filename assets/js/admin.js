@@ -40,17 +40,28 @@
 
   /* ---- photo uploader (resizes in the browser so uploads are fast) ---- */
   function shrink(file) {
-    return new Promise(function (res, rej) {
-      var im = new Image(), u = URL.createObjectURL(file);
-      im.onload = function () {
-        var s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    function draw(im, w, h) {
+      return new Promise(function (res, rej) {
+        var s = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not process that photo')); }, 'image/jpeg', .85);
-      };
-      im.onerror = function () { rej(new Error('That file is not a readable photo.')); }; im.src = u;
-    });
+      });
+    }
+    function viaImg() {
+      return new Promise(function (res, rej) {
+        var im = new Image(), u = URL.createObjectURL(file);
+        im.onload = function () { URL.revokeObjectURL(u); draw(im, im.width, im.height).then(res, rej); };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('bad')); }; im.src = u;
+      });
+    }
+    function raw() {
+      if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size < 8e6) return Promise.resolve(file);
+      return Promise.reject(new Error('This photo format is not supported. Please choose a JPG, PNG or WebP photo (on iPhone: Settings > Camera > Formats > Most Compatible).'));
+    }
+    var first = window.createImageBitmap ? createImageBitmap(file).then(function (bm) { return draw(bm, bm.width, bm.height); }) : Promise.reject();
+    return first.catch(viaImg).catch(raw);
   }
-  function upload(file) { return shrink(file).then(function (b) { return api('admin/upload', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: b }); }).then(function (j) { return j.photo; }); }
+  function upload(file) { return shrink(file).then(function (b) { return api('admin/upload', { method: 'POST', headers: { 'content-type': b.type || 'image/jpeg' }, body: b }); }).then(function (j) { return j.photo; }); }
 
   /* ---- kittens ---- */
   var kittens = [], ek = null; // ek = kitten being edited {id?, photos:[]}
@@ -128,10 +139,15 @@
   });
 
   /* ---- contact info ---- */
-  var sf = $('#s-form');
-  function loadSettings() { api('admin/settings').then(function (j) { ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { sf.elements[k].value = (j.settings || {})[k] || ''; }); }).catch(fail); }
+  var sf = $('#s-form'), ph = {}, SLOTS = [['hero_photo', 'Homepage hero (particle portrait)'], ['story_1', 'Story 1: Born in comfort'], ['story_2', 'Story 2: Raised with love'], ['story_3', 'Story 3: Ready for you'], ['meet_1', 'Meet Lucy card 1 (left)'], ['meet_2', 'Meet Lucy card 2 (right)'], ['meet_3', 'Meet Lucy card 3 (front)'], ['about_photo', 'About page photo']];
+  var box = $('#slots');
+  box.innerHTML = SLOTS.map(function (s) { return '<div class="slot" data-k="' + s[0] + '"><div class="sp"></div><b>' + s[1] + '</b><div class="sb"><label class="btn line sm">Choose photo<input type="file" accept="image/*" hidden></label><button type="button" class="btn line sm rm" style="color:var(--danger)">Remove</button></div><span class="hint"></span></div>'; }).join('');
+  function showSlots() { SLOTS.forEach(function (s) { var el = $('.slot[data-k="' + s[0] + '"]'); el.querySelector('.sp').innerHTML = ph[s[0]] ? '<img src="/api/photos/' + ph[s[0]] + '" alt="">' : '<span>No photo</span>'; }); }
+  box.addEventListener('change', function (e) { var inp = e.target; if (inp.type !== 'file' || !inp.files[0]) return; var sl = inp.closest('.slot'), k = sl.dataset.k, h = sl.querySelector('.hint'); h.textContent = 'Uploading...'; upload(inp.files[0]).then(function (key) { ph[k] = key; showSlots(); h.textContent = 'Ready. Press Save below to publish.'; }).catch(function (er) { h.textContent = ''; fail(er); }); inp.value = ''; });
+  box.addEventListener('click', function (e) { var r = e.target.closest('.rm'); if (!r) return; var sl = r.closest('.slot'); ph[sl.dataset.k] = ''; showSlots(); sl.querySelector('.hint').textContent = 'Removed. Press Save below.'; });
+  function loadSettings() { api('admin/settings').then(function (j) { ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { sf.elements[k].value = (j.settings || {})[k] || ''; }); SLOTS.forEach(function (s) { ph[s[0]] = (j.settings || {})[s[0]] || ''; }); showSlots(); }).catch(fail); }
   sf.addEventListener('submit', function (e) {
-    e.preventDefault(); var b = {}; ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { b[k] = sf.elements[k].value; });
+    e.preventDefault(); var b = {}; ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { b[k] = sf.elements[k].value; }); SLOTS.forEach(function (s) { b[s[0]] = ph[s[0]]; });
     jpost('admin/settings', b, 'PUT').then(function () { toast('Saved. Your contact details now show on the website.'); }).catch(fail);
   });
 
