@@ -1,5 +1,5 @@
 /* admin dashboard */
-.ad{background:#f6f6fb;min-height:100vh}
+.ad{background:#f6f3ec;min-height:100vh}
 .ad-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
 .ad-bar{display:flex;align-items:center;gap:1rem;justify-content:space-between;width:min(1180px,94vw);margin-inline:auto;padding:.7rem 0;flex-wrap:wrap}
 .ad-tabs{display:flex;gap:.3rem;flex-wrap:wrap}
@@ -44,7 +44,7 @@
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--coral-d)}
 .login{max-width:420px;margin:12vh auto;padding:0 1rem}
 .check{display:grid;gap:.6rem}
-.check div{display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 1rem;border-radius:14px;background:#f6f6fb}
+.check div{display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 1rem;border-radius:14px;background:#f6f3ec}
 .check .ok,.check .no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
 .check .ok{background:var(--teal)}.check .no{background:var(--coral)}
 .warn{background:var(--blush);border:1px solid #ffd1c7;border-radius:16px;padding:1rem 1.2rem;margin-bottom:1.2rem;color:#8a2c1b}
