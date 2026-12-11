@@ -40,17 +40,28 @@
 
   /* ---- photo uploader (resizes in the browser so uploads are fast) ---- */
   function shrink(file) {
-    return new Promise(function (res, rej) {
-      var im = new Image(), u = URL.createObjectURL(file);
-      im.onload = function () {
-        var s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    function draw(im, w, h) {
+      return new Promise(function (res, rej) {
+        var s = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not process that photo')); }, 'image/jpeg', .85);
-      };
-      im.onerror = function () { rej(new Error('That file is not a readable photo.')); }; im.src = u;
-    });
+      });
+    }
+    function viaImg() {
+      return new Promise(function (res, rej) {
+        var im = new Image(), u = URL.createObjectURL(file);
+        im.onload = function () { URL.revokeObjectURL(u); draw(im, im.width, im.height).then(res, rej); };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('bad')); }; im.src = u;
+      });
+    }
+    function raw() {
+      if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size < 8e6) return Promise.resolve(file);
+      return Promise.reject(new Error('This photo format is not supported. Please choose a JPG, PNG or WebP photo (on iPhone: Settings > Camera > Formats > Most Compatible).'));
+    }
+    var first = window.createImageBitmap ? createImageBitmap(file).then(function (bm) { return draw(bm, bm.width, bm.height); }) : Promise.reject();
+    return first.catch(viaImg).catch(raw);
   }
-  function upload(file) { return shrink(file).then(function (b) { return api('admin/upload', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: b }); }).then(function (j) { return j.photo; }); }
+  function upload(file) { return shrink(file).then(function (b) { return api('admin/upload', { method: 'POST', headers: { 'content-type': b.type || 'image/jpeg' }, body: b }); }).then(function (j) { return j.photo; }); }
 
   /* ---- kittens ---- */
   var kittens = [], ek = null; // ek = kitten being edited {id?, photos:[]}
