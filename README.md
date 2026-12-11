@@ -44,5 +44,5 @@ Install the free ntfy app, tap +, subscribe to your topic (default `maine-coon-m
 - `_headers`: security and caching headers
 
 
-## Homepage photo (particle portrait)
-Open /admin, go to "Contact info", and use "Homepage photo". Upload one clear, well-lit photo of a Maine Coon facing the camera (plain or softly blurred background works best), press Save, and the homepage particles are rebuilt from your photo. Remove it to go back to the built-in portrait.
+## Site photos
+Open /admin, go to "Contact info", then "Site photos". You can replace the homepage hero, the 3 story pictures, the 3 "Meet Lucy" cards and the About photo with real photos. Upload one clear, well-lit photo of a Maine Coon facing the camera (plain or softly blurred background works best), press Save, and the homepage particles are rebuilt from your photo. Remove it to go back to the built-in portrait.
