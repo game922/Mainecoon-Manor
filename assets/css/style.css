@@ -296,8 +296,8 @@ details[open]{border-color:var(--emerald);background:var(--mint)}
 /* header over dark pages */
 body[data-dark] .site-header:not(.solid){background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 body[data-dark] .site-header:not(.solid) .logo{color:#fff}body[data-dark] .site-header:not(.solid) .logo small{color:var(--gold-l)}
-body[data-dark] .site-header:not(.solid) .menu a:not(.go a){color:rgba(255,255,255,.86)}
-body[data-dark] .site-header:not(.solid) .menu a:hover,body[data-dark] .site-header:not(.solid) .menu a.active{background:rgba(255,255,255,.12);color:#fff}
+@media (min-width:981px){body[data-dark] .site-header:not(.solid) .menu li:not(.go) a{color:rgba(255,255,255,.88)}
+body[data-dark] .site-header:not(.solid) .menu li:not(.go) a:hover,body[data-dark] .site-header:not(.solid) .menu li:not(.go) a.active{background:rgba(255,255,255,.14);color:#fff}}
 body[data-dark] .site-header:not(.solid) .burger{background:rgba(255,255,255,.14)}body[data-dark] .site-header:not(.solid) .burger i{background:#fff}
 .site-header.solid{background:rgba(251,252,255,.92)}
 .menu a:hover,.menu a.active{background:var(--mint);color:var(--emerald)}
@@ -482,3 +482,52 @@ body{background:var(--bg)}
 @media (min-width:981px) and (max-width:1180px){.menu a{padding:.5rem .6rem;font-size:.9rem}.menu .go a{padding:.6rem 1rem}.nav{gap:.6rem}}
 @media (max-height:520px) and (orientation:landscape){.chat-launch{transform:scale(.72);transform-origin:bottom right;bottom:.5rem;right:.5rem}}
 @media (max-width:820px){.cine-slide .btns{justify-content:center}}
+
+/* mobile menu: always readable, whatever the page or scroll position */
+@media (max-width:980px){
+  body.menu-open .site-header,body.menu-open[data-dark] .site-header:not(.solid){background:#fbfcff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.menu-open .logo,body.menu-open[data-dark] .site-header .logo{color:var(--ink)!important}
+  body.menu-open .logo small,body.menu-open[data-dark] .site-header .logo small{color:var(--emerald)!important}
+  body.menu-open .burger,body.menu-open[data-dark] .site-header .burger{background:var(--lilac)!important}
+  body.menu-open .burger i,body.menu-open[data-dark] .site-header .burger i{background:var(--emerald)!important}
+  .menu{background:#fbfcff;z-index:60}
+  .menu li a,body[data-dark] .site-header .menu li a{color:var(--ink)!important;background:transparent}
+  .menu li a:hover,.menu li a.active,body[data-dark] .site-header .menu li a.active{background:var(--lilac)!important;color:var(--emerald)!important}
+  .menu li.go a,body[data-dark] .site-header .menu li.go a{color:#1a1002!important;background:linear-gradient(120deg,#ffc15e,#ff8a4c)!important}
+}
+
+/* ---- interactive little royals ---- */
+.kitten-playground{position:relative;overflow:hidden;padding:clamp(4rem,8vw,7rem) 0;background:linear-gradient(180deg,#f8f5ee 0%,#f0eee6 100%);color:#173b32}
+.kitten-playground::before,.kitten-playground::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
+.kitten-playground::before{width:28rem;height:28rem;right:-12rem;top:-15rem;background:radial-gradient(circle,rgba(203,177,125,.22),transparent 68%)}
+.kitten-playground::after{width:24rem;height:24rem;left:-12rem;bottom:-15rem;background:radial-gradient(circle,rgba(89,129,105,.13),transparent 70%)}
+.kitten-playground .wrap{position:relative;z-index:1}
+.kitten-playground-head{max-width:720px;margin:0 auto clamp(2rem,4vw,3.2rem);text-align:center}
+.kitten-playground .eyebrow{display:inline-flex;margin-bottom:.8rem;color:#9a7946;background:rgba(183,151,91,.12);border:1px solid rgba(183,151,91,.2)}
+.kitten-playground h2{color:#173b32;font-size:clamp(2rem,4.5vw,3.6rem);line-height:1.08;margin:0 0 .8rem;text-wrap:balance}
+.kitten-playground h2 span{color:#a7834c;font-style:italic}
+.kitten-playground-head p{max-width:52ch;margin:0 auto;color:#68766d;font-size:clamp(.95rem,1.5vw,1.08rem);line-height:1.7}
+.kitten-playground-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.5vw,2rem);align-items:center}
+.playful-kitten{--tilt-x:0deg;--tilt-y:0deg;position:relative;display:block;width:100%;padding:0;border:1px solid rgba(23,59,50,.1);border-radius:1.35rem;overflow:hidden;background:#fff;color:#173b32;text-align:left;cursor:pointer;box-shadow:0 18px 45px rgba(38,48,38,.09);transform:translateY(28px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));opacity:0;transition:transform .65s cubic-bezier(.2,.75,.25,1),opacity .65s ease,box-shadow .35s ease,border-color .35s ease;transition-delay:var(--card-delay,0s);-webkit-tap-highlight-color:transparent}
+.playful-kitten.is-visible{transform:translateY(0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));opacity:1}
+.playful-kitten--middle{transform:translateY(38px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));}
+.playful-kitten--middle.is-visible{transform:translateY(-12px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))}
+.playful-kitten-photo{display:block;position:relative;overflow:hidden;aspect-ratio:1/1;background:#e7e1d5}
+.playful-kitten-photo::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(20,34,27,.12));pointer-events:none}
+.playful-kitten-photo img{display:block;width:100%;height:100%;object-fit:cover;transform:translate3d(calc(var(--pointer-x,0)*5px),calc(var(--pointer-y,0)*5px),0) scale(1.015);transition:transform .65s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.playful-kitten-caption{display:flex;align-items:center;gap:.2rem .7rem;flex-wrap:wrap;padding:1rem 1.1rem 1.1rem;position:relative;min-height:76px}
+.playful-kitten-caption strong{font-family:Georgia,serif;font-size:clamp(1.05rem,1.6vw,1.3rem);font-weight:600;flex:1 1 100%}
+.playful-kitten-caption small{font-size:.82rem;color:#758077}
+.playful-kitten-caption i{margin-left:auto;font-style:normal;color:#b28c50;font-size:1.1rem;transition:transform .3s ease}
+.playful-kitten:hover,.playful-kitten:focus-visible,.playful-kitten.is-playful{border-color:rgba(178,140,80,.48);box-shadow:0 28px 58px rgba(38,48,38,.16)}
+.playful-kitten:hover .playful-kitten-photo img,.playful-kitten:focus-visible .playful-kitten-photo img{transform:translate3d(calc(var(--pointer-x,0)*8px),calc(var(--pointer-y,0)*8px - 3px),0) scale(1.075)}
+.playful-kitten:hover .playful-kitten-caption i,.playful-kitten.is-playful .playful-kitten-caption i{transform:translate(3px,-3px)}
+.playful-kitten.is-playful .playful-kitten-photo img{animation:kitten-photo-curious .85s cubic-bezier(.2,.75,.25,1)}
+.kitten-playground-note{text-align:center;color:#8a8c7e;font-size:.82rem;margin:1.8rem 0 0}
+.kitten-playground-note span{color:#a7834c}
+@keyframes kitten-photo-curious{0%{transform:scale(1.015)}35%{transform:scale(1.09) translateY(-5px) rotate(-1deg)}70%{transform:scale(1.055) translateY(1px) rotate(.5deg)}100%{transform:scale(1.015)}}
+@media(max-width:760px){.kitten-playground{padding:3.8rem 0}.kitten-playground-grid{gap:.8rem}.playful-kitten{border-radius:1rem}.playful-kitten-caption{padding:.75rem .7rem;min-height:72px}.playful-kitten-caption strong{font-size:.98rem}.playful-kitten-caption small{font-size:.72rem}.playful-kitten-caption i{font-size:.95rem}.playful-kitten--middle.is-visible{transform:translateY(-5px)}}
+@media(max-width:520px){.kitten-playground-grid{grid-template-columns:1fr;max-width:390px;margin:auto;gap:1rem}.playful-kitten,.playful-kitten--middle{display:grid;grid-template-columns:42% 1fr;align-items:center;min-height:132px;transform:translateY(22px)}.playful-kitten.is-visible,.playful-kitten--middle.is-visible{transform:translateY(0)}.playful-kitten-photo{aspect-ratio:1/1.08}.playful-kitten-caption{padding:1rem;align-content:center;min-height:0}.playful-kitten-caption strong{font-size:1.12rem}.playful-kitten-caption small{font-size:.8rem}.kitten-playground-note{max-width:30ch;margin:1.3rem auto 0;line-height:1.6}}
+@media(hover:none){.playful-kitten:hover{box-shadow:0 18px 45px rgba(38,48,38,.09)}}
+@media(prefers-reduced-motion:reduce){.playful-kitten,.playful-kitten-photo img,.playful-kitten-caption i{transition:none!important;animation:none!important;transform:none!important}.playful-kitten{opacity:1}}
+.playful-kitten-caption i{width:8px;height:8px;border-radius:50%;background:#b28c50;display:block;flex:0 0 8px}
