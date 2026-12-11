@@ -139,13 +139,15 @@
   });
 
   /* ---- contact info ---- */
-  var sf = $('#s-form'), hero = '';
-  function showHero() { $('#h-prev').innerHTML = hero ? '<img src="/api/photos/' + hero + '" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:16px">' : ''; }
-  $('#h-file').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; $('#h-up').textContent = 'Uploading...'; upload(f).then(function (k) { hero = k; showHero(); $('#h-up').textContent = 'Photo ready. Press Save below to publish it.'; }).catch(function (er) { $('#h-up').textContent = ''; fail(er); }); e.target.value = ''; });
-  $('#h-clear').addEventListener('click', function () { hero = ''; showHero(); $('#h-up').textContent = 'Removed. Press Save below.'; });
-  function loadSettings() { api('admin/settings').then(function (j) { ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { sf.elements[k].value = (j.settings || {})[k] || ''; }); hero = (j.settings || {}).hero_photo || ''; showHero(); }).catch(fail); }
+  var sf = $('#s-form'), ph = {}, SLOTS = [['hero_photo', 'Homepage hero (particle portrait)'], ['story_1', 'Story 1: Born in comfort'], ['story_2', 'Story 2: Raised with love'], ['story_3', 'Story 3: Ready for you'], ['meet_1', 'Meet Lucy card 1 (left)'], ['meet_2', 'Meet Lucy card 2 (right)'], ['meet_3', 'Meet Lucy card 3 (front)'], ['about_photo', 'About page photo']];
+  var box = $('#slots');
+  box.innerHTML = SLOTS.map(function (s) { return '<div class="slot" data-k="' + s[0] + '"><div class="sp"></div><b>' + s[1] + '</b><div class="sb"><label class="btn line sm">Choose photo<input type="file" accept="image/*" hidden></label><button type="button" class="btn line sm rm" style="color:var(--danger)">Remove</button></div><span class="hint"></span></div>'; }).join('');
+  function showSlots() { SLOTS.forEach(function (s) { var el = $('.slot[data-k="' + s[0] + '"]'); el.querySelector('.sp').innerHTML = ph[s[0]] ? '<img src="/api/photos/' + ph[s[0]] + '" alt="">' : '<span>No photo</span>'; }); }
+  box.addEventListener('change', function (e) { var inp = e.target; if (inp.type !== 'file' || !inp.files[0]) return; var sl = inp.closest('.slot'), k = sl.dataset.k, h = sl.querySelector('.hint'); h.textContent = 'Uploading...'; upload(inp.files[0]).then(function (key) { ph[k] = key; showSlots(); h.textContent = 'Ready. Press Save below to publish.'; }).catch(function (er) { h.textContent = ''; fail(er); }); inp.value = ''; });
+  box.addEventListener('click', function (e) { var r = e.target.closest('.rm'); if (!r) return; var sl = r.closest('.slot'); ph[sl.dataset.k] = ''; showSlots(); sl.querySelector('.hint').textContent = 'Removed. Press Save below.'; });
+  function loadSettings() { api('admin/settings').then(function (j) { ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { sf.elements[k].value = (j.settings || {})[k] || ''; }); SLOTS.forEach(function (s) { ph[s[0]] = (j.settings || {})[s[0]] || ''; }); showSlots(); }).catch(fail); }
   sf.addEventListener('submit', function (e) {
-    e.preventDefault(); var b = {}; ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { b[k] = sf.elements[k].value; }); b.hero_photo = hero;
+    e.preventDefault(); var b = {}; ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { b[k] = sf.elements[k].value; }); SLOTS.forEach(function (s) { b[s[0]] = ph[s[0]]; });
     jpost('admin/settings', b, 'PUT').then(function () { toast('Saved. Your contact details now show on the website.'); }).catch(fail);
   });
 

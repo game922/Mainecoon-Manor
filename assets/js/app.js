@@ -63,6 +63,11 @@
   /* contact info saved in the admin appears wherever it is needed */
   loadSettings().then(function (s) {
     var any = false;
+    $$('[data-slot]').forEach(function (el) {
+      var k = s[el.dataset.slot]; if (!k) return;
+      el.classList.add('real'); el.dataset.done = 1; if (el.style.width) el.style.cssText = 'width:100%;height:100%';
+      el.innerHTML = '<img src="/api/photos/' + k + '" alt="Maine Coon from Maine Coon Manor" loading="lazy" decoding="async">';
+    });
     $$('[data-set]').forEach(function (el) {
       var v = s[el.dataset.set]; if (!v) return; any = true;
       var pre = el.dataset.pre || '', val = v;
