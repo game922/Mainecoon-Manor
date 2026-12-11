@@ -128,10 +128,13 @@
   });
 
   /* ---- contact info ---- */
-  var sf = $('#s-form');
-  function loadSettings() { api('admin/settings').then(function (j) { ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { sf.elements[k].value = (j.settings || {})[k] || ''; }); }).catch(fail); }
+  var sf = $('#s-form'), hero = '';
+  function showHero() { $('#h-prev').innerHTML = hero ? '<img src="/api/photos/' + hero + '" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:16px">' : ''; }
+  $('#h-file').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; $('#h-up').textContent = 'Uploading...'; upload(f).then(function (k) { hero = k; showHero(); $('#h-up').textContent = 'Photo ready. Press Save below to publish it.'; }).catch(function (er) { $('#h-up').textContent = ''; fail(er); }); e.target.value = ''; });
+  $('#h-clear').addEventListener('click', function () { hero = ''; showHero(); $('#h-up').textContent = 'Removed. Press Save below.'; });
+  function loadSettings() { api('admin/settings').then(function (j) { ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { sf.elements[k].value = (j.settings || {})[k] || ''; }); hero = (j.settings || {}).hero_photo || ''; showHero(); }).catch(fail); }
   sf.addEventListener('submit', function (e) {
-    e.preventDefault(); var b = {}; ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { b[k] = sf.elements[k].value; });
+    e.preventDefault(); var b = {}; ['phone', 'whatsapp', 'email', 'instagram', 'facebook', 'location', 'hours'].forEach(function (k) { b[k] = sf.elements[k].value; }); b.hero_photo = hero;
     jpost('admin/settings', b, 'PUT').then(function () { toast('Saved. Your contact details now show on the website.'); }).catch(fail);
   });
 
