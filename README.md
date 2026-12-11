@@ -42,3 +42,7 @@ Install the free ntfy app, tap +, subscribe to your topic (default `maine-coon-m
 - `assets/css`, `assets/js`, `assets/img`: styles, scripts, images
 - `functions/api/[[path]].js`: the whole backend (login, kittens, reviews, photos, chat, contact info)
 - `_headers`: security and caching headers
+
+
+## Homepage photo (particle portrait)
+Open /admin, go to "Contact info", and use "Homepage photo". Upload one clear, well-lit photo of a Maine Coon facing the camera (plain or softly blurred background works best), press Save, and the homepage particles are rebuilt from your photo. Remove it to go back to the built-in portrait.
