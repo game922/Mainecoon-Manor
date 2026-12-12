@@ -47,5 +47,8 @@ Install the free ntfy app, tap +, subscribe to your topic (default `maine-coon-m
 ## Site photos
 Open /admin, go to "Contact info", then "Site photos". You can replace the homepage hero, the 3 story pictures, the 3 "Meet Lucy" cards and the About photo with real photos. Upload one clear, well-lit photo of a Maine Coon facing the camera (plain or softly blurred background works best), press Save, and the homepage particles are rebuilt from your photo. Remove it to go back to the built-in portrait.
 
+### Interactive 3D Maine Coon hero
+The homepage loads three rigged GLB Maine Coon models with independent idle animation, cursor attention and tap/click reactions on WebGL-capable devices (WebGL2 or legacy WebGL1). The models are by vinish.dev under CC BY 4.0 (attribution is shown in the homepage footer). The photographic hero remains visible as a graceful fallback on devices without WebGL support. The Cloudflare `_headers` policy explicitly permits the blob connections used by embedded GLB textures.
+
 ### Interactive kitten feature
 The homepage includes a three-kitten interaction section using the supplied kitten photograph. The cards reveal as visitors scroll into view, respond to pointer movement on desktop, and play a short image reaction when tapped or activated by keyboard. The feature respects reduced-motion preferences and does not alter the admin, inventory, reviews, chat, or particle portrait systems.
