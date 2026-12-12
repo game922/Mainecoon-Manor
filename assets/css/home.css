@@ -83,8 +83,10 @@ body.mm{background:#f8f3e9;color:#3d3a33}
 
 /* story + raised */
 .mm .split{gap:clamp(1.5rem,5vw,4.5rem)}
-@media(min-width:861px){.mm .split{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}.mm .split>.reveal:not(.stack){align-self:center;position:sticky;top:calc(var(--hdr) + 2rem)}}
-.mm .stack{max-width:640px}
+.mm .stack{max-width:1000px}
+.mm .split.story{display:block}
+.mm .split.story>.reveal:not(.stack){max-width:760px;margin:1.6rem auto 0;text-align:center}
+.mm .split.story .btns{justify-content:center}
 .mm .split h2{font-size:clamp(1.9rem,3.2vw,3rem)}
 .mm .split .btns{margin-top:1.2rem}
 .mm-3{gap:1.6rem}
@@ -111,15 +113,29 @@ body.mm{background:#f8f3e9;color:#3d3a33}
 @media(min-width:1000px) and (min-aspect-ratio:5/4){.mh-video{object-fit:cover;object-position:center center}}
 @media(prefers-reduced-motion:reduce){.mh-video{transition:none}}
 
-/* Homepage kitten portraits: compact scrapbook collection */
-.mm #featured{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(1rem,3vw,2.2rem);padding:1.1rem .4rem 1.5rem}
-.mm .scrap-card{appearance:none;-webkit-appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:.65rem;width:clamp(112px,17vw,190px);padding:9px 9px 12px;border:1px solid #e6dcc9;border-radius:3px;background:#fffdf8;box-shadow:0 7px 18px rgba(54,43,27,.12);cursor:pointer;transform:rotate(var(--scrap-turn));transition:transform .28s ease,box-shadow .28s ease}
-.mm .scrap-card:nth-child(3n+2){transform:translateY(12px) rotate(var(--scrap-turn))}
-.mm .scrap-card:hover,.mm .scrap-card:focus-visible{z-index:2;transform:translateY(-5px) rotate(0deg) scale(1.045);box-shadow:0 16px 30px rgba(54,43,27,.2);outline:none}
-.mm .scrap-photo{display:block;width:100%;aspect-ratio:4/5;overflow:hidden;background:#e9dfc8}
-.mm .scrap-photo img,.mm .scrap-photo svg{display:block;width:100%;height:100%;object-fit:cover}
-.mm .scrap-name{font-family:var(--serif);font-size:clamp(1.05rem,1.6vw,1.35rem);font-weight:600;line-height:1.1;color:#17342a;text-align:center}
-@media(max-width:560px){.mm #featured{gap:1rem .8rem}.mm .scrap-card{width:calc(33.333% - .8rem);min-width:94px;padding:6px 6px 9px;gap:.45rem}.mm .scrap-name{font-size:1rem}.mm .scrap-card:nth-child(3n+2){transform:translateY(8px) rotate(var(--scrap-turn))}}
+/* Homepage latest kittens: photo left, details right */
+.mm-eyebrow{display:block;font:700 .72rem/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#a8864a;margin:0 0 .7rem}
+.mm #featured{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;padding:0}
+@media(min-width:900px){.mm #featured{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem}}
+.lk{display:flex;align-items:stretch;border:1px solid #e2d4b3;border-radius:22px;background:#fffdf8;overflow:hidden;cursor:pointer;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
+.lk:hover{transform:translateY(-5px);box-shadow:0 22px 38px -24px rgba(23,52,42,.6);border-color:#d6b46a}
+.lk-photo{position:relative;flex:0 0 42%;min-height:210px;padding:0;margin:0;border:0;border-right:3px dotted #c9a45c;background:#e9dfc8;cursor:pointer;overflow:hidden;appearance:none;-webkit-appearance:none;display:block}
+.lk-photo img,.lk-photo svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transition:transform .8s var(--ease)}
+.lk:hover .lk-photo img,.lk:hover .lk-photo svg{transform:scale(1.07)}
+.lk-photo:focus-visible,.lk-btn:focus-visible{outline:3px solid #d6b46a;outline-offset:-3px}
+.lk-badge{position:absolute;top:12px;left:12px;z-index:2;padding:.38em .95em;border-radius:99px;font:800 .8rem/1.2 var(--sans);background:#2f7d52;color:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+.lk-badge.reserved{background:#b79a5b}.lk-badge.soon{background:#efe4cc;color:#17342a}.lk-badge.sold{background:#17342a}
+.lk-count{position:absolute;right:12px;bottom:12px;z-index:2;padding:.4em .95em;border-radius:99px;font:800 .8rem/1.2 var(--sans);background:rgba(23,52,42,.9);color:#f8f3e9}
+.lk-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.75rem;padding:1.2rem 1.4rem}
+.lk-body h3{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,2.3vw,2rem);line-height:1.1;color:#17342a}
+.lk-meta{margin:0;color:#5b564a;font-size:1rem;line-height:1.5}
+.lk-btn{appearance:none;-webkit-appearance:none;border:0;border-radius:99px;background:#d6b46a;color:#17342a;font:800 .98rem/1 var(--sans);padding:.85em 1.5em;cursor:pointer;transition:transform .25s var(--ease),background .25s,box-shadow .25s}
+.lk:hover .lk-btn{background:#e0c07a;box-shadow:0 10px 20px -10px rgba(143,111,40,.8)}
+.lk-btn:active{transform:scale(.96)}
+.lk-skel{min-height:210px;border-radius:22px;background:linear-gradient(100deg,#efe6d4 30%,#f8f2e4 50%,#efe6d4 70%);background-size:200% 100%;animation:lkShim 1.4s linear infinite}
+@keyframes lkShim{to{background-position:-200% 0}}
+@media(max-width:420px){.lk-photo{flex-basis:44%;min-height:190px}.lk-body{padding:1rem}.lk-body h3{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){.lk,.lk-photo img,.lk-photo svg,.lk-btn{transition:none}.lk-skel{animation:none}}
 
 /* Enlarged kitten scrapbook photo with details */
 .kitten-pop{position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,32px)}
@@ -144,7 +160,7 @@ body.kitten-pop-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.kitten-pop-backdrop,.kitten-pop-panel{animation:none}.mm .scrap-card{transition:none}}
 
 /* ===== Our story: interactive photo stack ===== */
-.stack.ps-on{aspect-ratio:auto;perspective:none;transform:none!important;transition:opacity .6s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none;outline:0}
+.stack.ps-on{margin-bottom:1.6rem;aspect-ratio:auto;perspective:none;transform:none!important;transition:opacity .6s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none;outline:0}
 .stack.ps-on.is-open{cursor:default}
 .stack.ps-on .card3d{left:0;top:0;width:var(--cw,60%);translate:none;transition:none;will-change:transform;border-radius:26px;border-width:7px;transform-origin:50% 50%;
  box-shadow:0 calc(22px + var(--el,0)*26px) calc(40px + var(--el,0)*34px) -24px rgba(23,52,42,calc(.36 + var(--el,0)*.18));backface-visibility:hidden}
@@ -161,4 +177,3 @@ body.kitten-pop-open{overflow:hidden}
 @keyframes psPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes psRing{0%{box-shadow:0 0 0 0 rgba(214,180,106,.7)}70%,100%{box-shadow:0 0 0 9px rgba(214,180,106,0)}}
 @media(prefers-reduced-motion:reduce){.ps-hint,.ps-hint:before{animation:none}}
-@media(max-width:860px){.mm .stack.ps-on{margin-bottom:1.6rem}}
