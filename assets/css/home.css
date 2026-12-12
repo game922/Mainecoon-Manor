@@ -187,3 +187,10 @@ body.kitten-pop-open{overflow:hidden}
 .mh-3d-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#e9e1d4}
 @media(max-width:700px){.mh-3d-status{bottom:1.4rem;right:1rem;font-size:.58rem}.mh-copy{background:linear-gradient(#f8f3e9 82%,transparent)}}
 @media(prefers-reduced-motion:reduce){.mh-3d{animation:none}}
+
+/* Always-visible hero fallback: prevents a blank hero if video/WebGL/JS fails */
+.mh-stage{isolation:isolate}
+.mh-3d-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:0;opacity:1;transition:opacity .7s ease;pointer-events:none}
+.mh-3d{z-index:1;opacity:0;transition:opacity .7s ease}
+.mh-3d.is-ready{opacity:1}
+@media(min-width:1000px) and (min-aspect-ratio:5/4){.mh-3d-poster{object-fit:cover;object-position:center}}
