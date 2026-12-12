@@ -14,3 +14,5 @@ Important limitations:
 - Animation selection currently uses Idle only. Other clips remain embedded in the GLBs and are not yet triggered by interactions.
 \nFALLBACK FIX: Added a visible hero poster image beneath the 3D canvas. It remains visible if JavaScript, WebGL, CDN imports, or GLB loading fail, and fades only after all three models load successfully. This also addresses the original video hero's opacity-gated blank state.\n
 CSP FIX: The browser console showed jsDelivr was blocked by script-src 'self'. Updated the Cloudflare Pages _headers CSP to allow https://cdn.jsdelivr.net and added an import map for the GLTFLoader bare 'three' import. Bumped the hero module query version to v=2 to avoid stale browser caching.
+
+CSP IMPORT-MAP FIX: Added the SHA-256 hash of the exact inline import map to the script-src policy in _headers. This authorizes only this exact import map rather than enabling unsafe-inline. Updated renderer URL query version to v=3. If a separate Cloudflare dashboard CSP header is configured, it must also include the same hash: sha256-zXa9bhSldAcX6R1RVFCXnGK1M1Kok3yEqjEAyh3GNcU=.
