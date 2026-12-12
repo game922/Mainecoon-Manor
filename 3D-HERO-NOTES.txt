@@ -1,0 +1,14 @@
+Maine Coon Manor - real-time 3D hero prototype
+
+Homepage changes:
+- Replaced the homepage hero video element with a WebGL canvas.
+- Added assets/js/kitten-3d-hero.js using Three.js 0.160.0 and GLTFLoader from jsDelivr CDN.
+- Added the three provided GLB coat variants under assets/models/.
+- The scene loads silver, brown and cream models, plays each model's Idle animation, and applies subtle head/neck cursor tracking when the rig exposes those nodes.
+- Existing pages, backend functions, admin, inventory, chat, reviews and original video asset are retained.
+
+Important limitations:
+- This is an integration prototype, not a completed photorealism upgrade. The existing model geometry and fur are not remodeled by this code.
+- The scene depends on WebGL and the external Three.js CDN. If loading fails, it falls back to the existing hero-trio.webp image.
+- Verify on desktop and iPhone Safari after deployment. Three GLBs total about 22 MB, so optimize/compress assets before production if loading is slow.
+- Animation selection currently uses Idle only. Other clips remain embedded in the GLBs and are not yet triggered by interactions.
