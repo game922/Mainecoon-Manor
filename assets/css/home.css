@@ -194,3 +194,13 @@ body.kitten-pop-open{overflow:hidden}
 .mh-3d{z-index:1;opacity:0;transition:opacity .7s ease}
 .mh-3d.is-ready{opacity:1}
 @media(min-width:1000px) and (min-aspect-ratio:5/4){.mh-3d-poster{object-fit:cover;object-position:center}}
+
+/* 3D hero presentation and graceful low-GPU fallback */
+.mh-stage{overflow:hidden}
+.mh-3d-poster{object-fit:contain;object-position:center bottom}
+.mh-3d{pointer-events:auto;touch-action:pan-y}
+.mh-photo-fallback .mh-3d-poster{opacity:1!important;pointer-events:auto;transform:scale(1.015);transition:transform .5s ease,opacity .5s ease}
+.mh-photo-fallback .mh-3d{display:none}
+@media(min-width:1000px){.mh-3d-poster{object-fit:contain;object-position:70% bottom}.mh-photo-fallback .mh-3d-poster{object-position:center bottom}}
+@media(max-width:700px){.mh-3d-poster{object-fit:contain;object-position:center bottom}.mh-3d-status{bottom:1.2rem}}
+@media(prefers-reduced-motion:reduce){.mh-3d-poster{transition:none}}
