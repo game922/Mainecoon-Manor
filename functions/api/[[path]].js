@@ -65,7 +65,7 @@ export async function onRequest({ request, env, waitUntil }) {
     }
     if (p === 'kittens' && m === 'GET') {
       if (!db) return json({ kittens: [], setup: true }); await ensure(db);
-      const cols = "id,name,coat,sex,age,price,status,description,photo,photos,COALESCE(updated,created) updated";
+      const cols = "id,name,coat,sex,age,price,status,description,photo,photos,created,updated";
       const id = +q.get('id');
       if (id) { const k = await db.prepare(`SELECT ${cols} FROM kittens WHERE id=? AND status!='hidden'`).bind(id).first(); return k ? json({ kitten: withPhotos(k) }, 200, { 'cache-control': 'public, max-age=20' }) : json({ error: 'This kitten is no longer listed.' }, 404); }
       const lim = Math.min(100, Math.max(1, +q.get('limit') || 100));
