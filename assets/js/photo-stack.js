@@ -30,19 +30,19 @@
     W = st.clientWidth || 320;
     var m = W < 640, cw, ch, Hc, pile, cs, hs, spread, Ho;
     if (m) {                                   /* phones: big pile, photos cascade down */
-      cw = W * .62; ch = cw * 4 / 3; Hc = ch + .12 * W;
+      cw = W * .78; ch = cw * 4 / 3; Hc = ch + .16 * W;
       pile = [
-        { x: .035 * W + cw / 2, y: .09 * W + ch / 2, r: -8 },
-        { x: W - .035 * W - cw / 2, y: ch / 2, r: 7 },
-        { x: .18 * W + cw / 2, y: Hc - ch / 2, r: -2 }
+        { x: .02 * W + cw / 2, y: .07 * W + ch / 2, r: -9 },
+        { x: W - .02 * W - cw / 2, y: ch / 2, r: 8 },
+        { x: .11 * W + cw / 2, y: Hc - ch / 2, r: -2 }
       ];
-      cs = W * .6; hs = cs * 4 / 3;
+      cs = W * .72; hs = cs * 4 / 3;
       spread = [
-        { x: .035 * W + cs / 2, y: hs / 2, r: -4 },
-        { x: W - .035 * W - cs / 2, y: hs, r: 3.5 },
-        { x: .1 * W + cs / 2, y: hs * 1.52, r: -2 }
+        { x: .14 * W + cs / 2, y: hs / 2, r: -2 },
+        { x: .14 * W + cs / 2, y: hs * 1.02, r: 1 },
+        { x: .14 * W + cs / 2, y: hs * 1.54, r: 2 }
       ];
-      Ho = hs * 2.02;
+      Ho = hs * 2.08;
     } else {                                   /* laptops / tablets: big pile, photos fan out in one row */
       cw = W * .4; ch = cw * 4 / 3; Hc = ch + .09 * W;
       pile = [

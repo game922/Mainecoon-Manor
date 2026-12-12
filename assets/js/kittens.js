@@ -73,7 +73,10 @@
     if (feat) {
       feat.innerHTML = '';
       /* the 10 most recently posted kittens (newest first); the full list lives on /kittens/ */
-      var list = all.slice().sort(function (a, b) { return (Number(b.id) || 0) - (Number(a.id) || 0); }).slice(0, 10);
+      var list = all.slice().sort(function (a, b) {
+        var ac = Number(a.created || a.updated || 0), bc = Number(b.created || b.updated || 0);
+        return bc - ac || (Number(b.id) || 0) - (Number(a.id) || 0);
+      }).slice(0, 10);
       if (!list.length) feat.innerHTML = empty('New kittens are on the way', 'Chat with Lucy to hear about upcoming litters.');
       list.forEach(function (k, i) { feat.appendChild(listCard(k, i)); }); M.reveal(feat);
       var avail = all.filter(function (k) { return k.status === 'available'; }).length, sub = M.$('#feat-sub'), more = M.$('#see-all');
