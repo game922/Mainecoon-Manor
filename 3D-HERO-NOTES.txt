@@ -12,3 +12,7 @@ Important limitations:
 - The scene depends on WebGL and the external Three.js CDN. If loading fails, it falls back to the existing hero-trio.webp image.
 - Verify on desktop and iPhone Safari after deployment. Three GLBs total about 22 MB, so optimize/compress assets before production if loading is slow.
 - Animation selection currently uses Idle only. Other clips remain embedded in the GLBs and are not yet triggered by interactions.
+
+
+HOTFIX:
+- Added an import map for the bare 'three' dependency imported internally by Three.js GLTFLoader. Without this, Safari/browser module resolution can fail before the scene script executes, leaving the canvas blank.
