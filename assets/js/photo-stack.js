@@ -28,28 +28,35 @@
   /* ---- layout: everything is derived from the stack's width ---- */
   function geo() {
     W = st.clientWidth || 320;
-    var m = W < 520;
-    var cw = W * (m ? .62 : .62), ch = cw * 4 / 3, Hc = m ? ch + .12 * W : W;
-    var pile = [
-      { x: (m ? .035 * W : 0) + cw / 2, y: .09 * W + ch / 2, r: -8 },
-      { x: W - (m ? .035 * W : 0) - cw / 2, y: ch / 2, r: 7 },
-      { x: .18 * W + cw / 2, y: Hc - ch / 2, r: -2 }
-    ];
-    var cs = W * (m ? .6 : .46), hs = cs * 4 / 3, spread, Ho;
-    if (m) {
+    var m = W < 640, cw, ch, Hc, pile, cs, hs, spread, Ho;
+    if (m) {                                   /* phones: big pile, photos cascade down */
+      cw = W * .62; ch = cw * 4 / 3; Hc = ch + .12 * W;
+      pile = [
+        { x: .035 * W + cw / 2, y: .09 * W + ch / 2, r: -8 },
+        { x: W - .035 * W - cw / 2, y: ch / 2, r: 7 },
+        { x: .18 * W + cw / 2, y: Hc - ch / 2, r: -2 }
+      ];
+      cs = W * .6; hs = cs * 4 / 3;
       spread = [
         { x: .035 * W + cs / 2, y: hs / 2, r: -4 },
         { x: W - .035 * W - cs / 2, y: hs, r: 3.5 },
         { x: .1 * W + cs / 2, y: hs * 1.52, r: -2 }
       ];
       Ho = hs * 2.02;
-    } else {
-      spread = [
-        { x: .02 * W + cs / 2, y: hs / 2, r: -3 },
-        { x: W - .02 * W - cs / 2, y: .07 * W + hs / 2, r: 2.5 },
-        { x: W / 2, y: hs * 1.5 + .04 * W, r: -1.5 }
+    } else {                                   /* laptops / tablets: big pile, photos fan out in one row */
+      cw = W * .4; ch = cw * 4 / 3; Hc = ch + .09 * W;
+      pile = [
+        { x: .04 * W + cw / 2, y: .08 * W + ch / 2, r: -8 },
+        { x: W - .04 * W - cw / 2, y: ch / 2, r: 7 },
+        { x: W / 2, y: Hc - ch / 2, r: -2 }
       ];
-      Ho = hs * 2 + .04 * W;
+      cs = W * .31; hs = cs * 4 / 3;
+      spread = [
+        { x: .17 * W, y: hs / 2 + .06 * W, r: -3 },
+        { x: .5 * W, y: hs / 2 + .03 * W, r: 1.5 },
+        { x: .83 * W, y: hs / 2 + .06 * W, r: 3 }
+      ];
+      Ho = hs + .12 * W;
     }
     G = { cw: cw, ch: ch, pile: pile, spread: spread, s: cs / cw, Hc: Hc, Ho: Ho };
     st.style.setProperty('--cw', cw.toFixed(1) + 'px');
@@ -82,22 +89,22 @@
     if (open) idleT = setTimeout(function () { toggle(false); }, IDLE);
   }
 
-  /* ---- which photo is the pointer on? (with a little forgiveness so a lifted photo doesn't flicker) ---- */
+  /* ---- which photo is the pointer on? Tested against each photo's resting rectangle (not the lifted one),
+         so a rising photo never flickers, and it drops the moment the cursor leaves ---- */
   function pick(e) {
-    var el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest && el.closest('.card3d');
-    return c && st.contains(c) ? cards.indexOf(c) : -1;
+    var r = st.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    for (var i = 2; i >= 0; i--) {
+      if (!P[i].open) continue;
+      var g = G.spread[i], hw = G.cw * G.s / 2, hh = G.ch * G.s / 2, a = g.r * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a),
+          dx = px - g.x, dy = py - g.y, lx = dx * c + dy * sn, ly = -dx * sn + dy * c;
+      if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return i;
+    }
+    return -1;
   }
   function hover(e) {
     if (!open) return;
     var i = pick(e);
-    if (i < 0 && hov >= 0) {
-      var r = cards[hov].getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 24) i = hov;
-    }
-    if (i !== hov) {
-      hov = i;
-      if (i >= 0 && !reduce) { P[i].y.v -= 170; P[i].r.v += (Math.random() < .5 ? -1 : 1) * 14; } /* a little flick each time the cursor arrives */
-    }
+    if (i !== hov) { hov = i; if (i >= 0 && !reduce) P[i].l.v += 2.6; }   /* a little extra spring each time the cursor arrives */
     if (hov >= 0) {
       var b = cards[hov].getBoundingClientRect();
       P[hov].tx = clamp((e.clientX - b.left) / b.width - .5, -.5, .5);
@@ -119,7 +126,7 @@
     resetIdle();
     var c = e.target.closest && e.target.closest('.card3d'), i = c ? cards.indexOf(c) : -1;
     if (i < 0) return;
-    if (e.pointerType === 'mouse' || (!coarse && e.detail > 0 && hov === i)) { P[i].y.v -= 260; P[i].s.v += 1.2; }   /* click = a little hop */
+    if (e.pointerType === 'mouse' || (!coarse && e.detail > 0 && hov === i)) { P[i].l.v += 4; P[i].s.v += 1.2; }   /* click = a little hop */
     else rais = rais === i ? -1 : i;                                                                                /* touch = raise / lower */
   });
   st.addEventListener('keydown', function (e) {
@@ -127,7 +134,7 @@
     else if (open) resetIdle();
   });
   st.addEventListener('focusin', function () { if (open) resetIdle(); });
-  window.addEventListener('resize', function () { var o = G; geo(); if (!o || Math.abs(o.cw - G.cw) > 1) run(); });
+  window.addEventListener('resize', function () { var o = G; geo(); if (!o || Math.abs(o.cw - G.cw) > 1) { snap(); run(); } });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) {
     vis = en[0].isIntersecting;
     if (vis) run(); else if (open) toggle(false);
@@ -152,16 +159,15 @@
         ty += Math.sin(ts * 1.4 + i * 1.7) * 2.4; tr += Math.sin(ts * 1.1 + i * 2.3) * .55;
         var k = peek.x; tx += (i === 0 ? -9 : i === 1 ? 9 : 0) * k; ty -= (i === 2 ? 9 : 5) * k; tr += (i === 0 ? -2.5 : i === 1 ? 2.5 : 0) * k;
       }
-      ty -= lifted * 22; tr *= 1 - .8 * lifted;
       var ry = lifted && hov === i ? p.tx * 18 : 0, rx = lifted && hov === i ? -p.ty * 14 : 0;
       if (reduce) { p.x.x = tx; p.y.x = ty; p.r.x = tr; p.s.x = sc * (1 + .05 * lifted); p.l.x = lifted; p.rx.x = 0; p.ry.x = 0; p.sh.x = lifted; }
       else for (var s = 0; s < n; s++) {
         spring(p.x, tx, p.w, p.z, h); spring(p.y, ty, p.w, p.z, h); spring(p.r, tr, p.w * .9, p.z + .1, h);
-        spring(p.s, sc * (1 + .06 * lifted), 15, .6, h);
-        spring(p.l, lifted, 14, .6, h); spring(p.rx, rx, 14, .8, h); spring(p.ry, ry, 14, .8, h); spring(p.sh, lifted, 12, 1, h);
+        spring(p.s, sc * (1 + .06 * lifted), lifted ? 15 : 24, lifted ? .6 : .9, h);
+        spring(p.l, lifted, lifted ? 15 : 24, lifted ? .55 : .9, h); spring(p.rx, rx, 14, .8, h); spring(p.ry, ry, 14, .8, h); spring(p.sh, lifted, 12, 1, h);
       }
       var el = cards[i], cw = G.cw, ch = G.ch;
-      el.style.transform = 'translate3d(' + (p.x.x - cw / 2).toFixed(2) + 'px,' + (p.y.x - ch / 2).toFixed(2) + 'px,0) rotate(' + p.r.x.toFixed(3) + 'deg) scale(' + p.s.x.toFixed(4) + ') perspective(900px) rotateX(' + p.rx.x.toFixed(2) + 'deg) rotateY(' + p.ry.x.toFixed(2) + 'deg)';
+      el.style.transform = 'translate3d(' + (p.x.x - cw / 2).toFixed(2) + 'px,' + (p.y.x - ch / 2 - p.l.x * 22).toFixed(2) + 'px,0) rotate(' + (p.r.x * (1 - .8 * clamp(p.l.x, 0, 1))).toFixed(3) + 'deg) scale(' + p.s.x.toFixed(4) + ') perspective(900px) rotateX(' + p.rx.x.toFixed(2) + 'deg) rotateY(' + p.ry.x.toFixed(2) + 'deg)';
       el.style.zIndex = p.l.x > .04 ? 9 : i + 1;
       el.style.setProperty('--el', clamp(p.l.x, 0, 1.3).toFixed(3));
       el.style.setProperty('--sh', clamp(p.sh.x, 0, 1).toFixed(3));

@@ -24,6 +24,17 @@
     a.innerHTML = '<div class="kimg"><span class="badge ' + esc(k.status) + '">' + esc(LABEL[k.status] || k.status) + '</span>' + img + '</div><div class="kbody"><h3>' + esc(k.name) + '</h3><div class="meta">' + [k.sex, k.coat, k.age].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div><p>' + esc(k.description || '') + '</p><span class="more">Meet ' + esc(k.name) + ' &rarr;</span></div>';
     return a;
   }
+  /* homepage list card: photo left, name / details / button right */
+  function listCard(k, i) {
+    var el = document.createElement('article'); el.className = 'lk reveal'; el.style.setProperty('--dl', Math.min(i, 5) * .06 + 's');
+    var n = (k.photos || []).length, fresh = k.status === 'available' && k.updated && (Date.now() - Number(k.updated)) < 14 * 864e5;
+    var cls = fresh ? 'new' : esc(k.status), txt = fresh ? 'Just updated' : (LABEL[k.status] || k.status || '');
+    el.innerHTML = '<button class="lk-photo" type="button" aria-label="View ' + esc(k.name) + ' and kitten details"><span class="lk-badge ' + cls + '">' + esc(txt) + '</span>' + image(k, 0) +
+      (n ? '<span class="lk-count">' + n + ' photo' + (n > 1 ? 's' : '') + '</span>' : '') + '</button>' +
+      '<div class="lk-body"><h3>' + esc(k.name) + '</h3><p class="lk-meta">' + [k.sex, k.coat, k.age].filter(Boolean).map(esc).join(' &middot; ') + '</p><button class="lk-btn" type="button">View details</button></div>';
+    el.addEventListener('click', function () { openDetails(k); });
+    return el;
+  }
   function empty(msg, sub) { return '<div class="empty"><h3>' + msg + '</h3><p style="margin:0">' + sub + '</p></div>'; }
 
   var modal;
@@ -61,9 +72,13 @@
     all = j.kittens || [];
     if (feat) {
       feat.innerHTML = '';
-      var list = all.filter(function (k) { return k.status === 'available' || k.status === 'soon'; }).concat(all).filter(function (k, i, a) { return a.indexOf(k) === i; }).slice(0, 6);
+      /* the 10 most recently posted kittens (newest first); the full list lives on /kittens/ */
+      var list = all.slice().sort(function (a, b) { return (Number(b.id) || 0) - (Number(a.id) || 0); }).slice(0, 10);
       if (!list.length) feat.innerHTML = empty('New kittens are on the way', 'Chat with Lucy to hear about upcoming litters.');
-      list.forEach(function (k, i) { feat.appendChild(card(k, i, true)); }); M.reveal(feat);
+      list.forEach(function (k, i) { feat.appendChild(listCard(k, i)); }); M.reveal(feat);
+      var avail = all.filter(function (k) { return k.status === 'available'; }).length, sub = M.$('#feat-sub'), more = M.$('#see-all');
+      if (sub && all.length) sub.textContent = (avail ? avail + ' available right now. ' : '') + 'Tap a kitten for full details.';
+      if (more && all.length) more.innerHTML = 'See all ' + all.length + ' kittens &rarr;';
     }
     if (grid) draw('all');
   }).catch(function () {
