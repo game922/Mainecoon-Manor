@@ -13,3 +13,4 @@ Important limitations:
 - Verify on desktop and iPhone Safari after deployment. Three GLBs total about 22 MB, so optimize/compress assets before production if loading is slow.
 - Animation selection currently uses Idle only. Other clips remain embedded in the GLBs and are not yet triggered by interactions.
 \nFALLBACK FIX: Added a visible hero poster image beneath the 3D canvas. It remains visible if JavaScript, WebGL, CDN imports, or GLB loading fail, and fades only after all three models load successfully. This also addresses the original video hero's opacity-gated blank state.\n
+CSP FIX: The browser console showed jsDelivr was blocked by script-src 'self'. Updated the Cloudflare Pages _headers CSP to allow https://cdn.jsdelivr.net and added an import map for the GLTFLoader bare 'three' import. Bumped the hero module query version to v=2 to avoid stale browser caching.
