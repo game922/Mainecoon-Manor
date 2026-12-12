@@ -73,11 +73,11 @@
   /* 3D tilt on cards (mouse) */
   if (fine && !reduce) {
     document.addEventListener('pointermove', function (e) {
-      var el = e.target.closest && e.target.closest('.kcard,.stack,.rcard,.cine-art'); if (!el) return;
+      var el = e.target.closest && e.target.closest('.kcard,.rcard,.cine-art'); if (!el) return;
       var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 11).toFixed(2) + 'deg');
     });
-    document.addEventListener('pointerout', function (e) { var el = e.target.closest && e.target.closest('.kcard,.stack,.rcard,.cine-art'); if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } });
+    document.addEventListener('pointerout', function (e) { var el = e.target.closest && e.target.closest('.kcard,.rcard,.cine-art'); if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } });
   }
 
   /* contact info saved in the admin appears wherever it is needed */
