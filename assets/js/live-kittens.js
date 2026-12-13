@@ -9,12 +9,11 @@
     { name: 'The cream kitten', head: [960,170], r: 132, eyes: [[927,173],[986,178]], ears: [[910,105],[1035,110]], tail: [1310,345,95], base: [1225,425] }
   ];
   const vs = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0,1);}';
-  const fs = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 view;
+  const fs = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec4 view;uniform vec2 off,S;
   uniform vec4 H[3],P[3],E[6],R[6],T[3],B[3];
-  const vec2 S=vec2(1380.,560.);
   vec2 rot(vec2 p,vec2 o,float a){vec2 d=p-o;float s=sin(a),k=cos(a);return o+vec2(k*d.x-s*d.y,s*d.x+k*d.y);}
   void main(){
-    vec2 p=vec2(view.x+v.x*view.y,v.y*560.);
+    vec2 p=view.xy+v*view.zw;
     for(int i=0;i<3;i++){
       // head: x,y,radius,tilt   pose: look x, look y, breath
       vec4 h=H[i];float w=smoothstep(1.2,.5,length((p-h.xy)/h.z));
@@ -26,13 +25,13 @@
       p=mix(p,rot(p,B[i].xy,-q.w),tw);
     }
     for(int i=0;i<6;i++){vec4 r=R[i];float w=smoothstep(48.,10.,length(p-r.xy));p=mix(p,rot(p,r.xy+vec2(0.,42.),-r.z),w);}
-    vec4 col=texture2D(t,p/S);
+    vec4 col=texture2D(t,(p+off)/S);
     for(int i=0;i<6;i++){
       vec4 e=E[i];vec2 d=(p-e.xy)/vec2(19.,17.);float m=length(d);
       if(m<1.15&&e.z>.01){
         float lid=-1.15+2.3*e.z;
         float cover=smoothstep(lid+.12,lid-.12,d.y)*smoothstep(1.15,.85,m);
-        vec3 fur=texture2D(t,(p+vec2(0.,-24.))/S).rgb*.93;
+        vec3 fur=texture2D(t,(p+off+vec2(0.,-24.))/S).rgb*.93;
         col.rgb=mix(col.rgb,fur,cover);
         col.rgb*=1.-.55*smoothstep(.16,0.,abs(d.y-lid*(1.-.25*d.x*d.x)))*smoothstep(1.05,.7,abs(d.x))*step(.15,e.z);
       }
@@ -52,16 +51,24 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(prog, n);
-  const u = { view: U('view'), H: U('H'), P: U('P'), E: U('E'), R: U('R'), T: U('T'), B: U('B') };
+  const u = { view: U('view'), off: U('off'), S: U('S'), H: U('H'), P: U('P'), E: U('E'), R: U('R'), T: U('T'), B: U('B') };
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const cats = K.map((k, i) => ({ ...k, x: 0, y: 0, tilt: 0, gx: 0, gy: 0, gt: 0, next: 1 + i * 1.3, blink: 2 + i, blinkLen: .18, ear: -9, earSide: 0, hello: -9 }));
-  let view = [0, 1380], pointer = null, until = 0, t = 0, last = 0, visible = true;
+  let view = [0, 0, 1380, 560], wide = false, tex = {}, pointer = null, until = 0, t = 0, last = 0, visible = true;
 
   function size() {
     const w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
     c.width = w * d; c.height = h * d; gl.viewport(0, 0, c.width, c.height);
-    const vw = Math.min(1380, 560 * w / h); view = [(1380 - vw) / 2 + 5, vw];
+    wide = mq.matches && !!tex.wide;
+    const ar = w / h;
+    if (wide) { // same framing as object-fit:cover anchored right bottom
+      const vw = Math.min(2450, 1060 * ar), vh = Math.min(1060, 2450 / ar);
+      view = [1510 - vw, 651 - vh, vw, vh];
+    } else { const vw = Math.min(1380, 560 * ar); view = [(1380 - vw) / 2 + 5, 0, vw, 560]; }
+    gl.bindTexture(gl.TEXTURE_2D, wide ? tex.wide : tex.small);
+    gl.uniform2fv(u.off, wide ? [940, 409] : [0, 0]);
+    gl.uniform2fv(u.S, wide ? [2450, 1060] : [1380, 560]);
   }
   function hello(cat) {
     cat.hello = t; cat.blink = t + .25; cat.blinkLen = .9; cat.ear = t; cat.earSide = 2;
@@ -69,7 +76,7 @@
   }
   function locate(e) {
     const r = c.getBoundingClientRect();
-    return [view[0] + (e.clientX - r.left) / r.width * view[1], (e.clientY - r.top) / r.height * 560];
+    return [view[0] + (e.clientX - r.left) / r.width * view[2], view[1] + (e.clientY - r.top) / r.height * view[3]];
   }
   c.addEventListener('pointermove', e => { pointer = locate(e); until = t + 2.5; });
   c.addEventListener('pointerdown', e => {
@@ -114,20 +121,26 @@
       T.push(...k.tail, Math.sin(t * (1.3 + i * .4)) * .07 * (.6 + .4 * Math.sin(t * .37 + i)) + (since < 1.4 ? Math.sin(since * 10) * .09 : 0));
       B.push(...k.base, 0, 0);
     });
-    gl.uniform2fv(u.view, view);
+    gl.uniform4fv(u.view, view);
     for (const [n, a] of Object.entries({ H, P, E, R, T, B })) gl.uniform4fv(u[n], a);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  const photo = new Image();
-  photo.onload = () => {
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
+  const mq = matchMedia('(min-width:1000px) and (min-aspect-ratio:5/4)');
+  const load = (key, url) => new Promise(done => {
+    const photo = new Image();
+    photo.onload = () => {
+      tex[key] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex[key]);
+      for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
+      done();
+    };
+    photo.src = url;
+  });
+  Promise.all([load('small', '/assets/img/hero-live.webp'), load('wide', '/assets/img/hero-wide.webp')]).then(() => {
     size(); addEventListener('resize', size);
     new IntersectionObserver(e => visible = e[0].isIntersecting).observe(c);
     requestAnimationFrame(now => { last = now; frame(now); });
-  };
-  photo.src = img.src;
+  });
 })();
