@@ -220,4 +220,19 @@ body.kitten-pop-open{overflow:hidden}
 .mh-scene canvas{cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .mh-live .mh-hint{margin:.7rem auto 0;font-size:.85rem;color:#6b6456}
 @media(max-width:700px){.mh-scene{aspect-ratio:1040/560}}
-@media(min-width:1000px){.mh-scene{width:min(100%,1100px,max(640px,calc((100svh - 430px)*2.46)))}}
+/* Desktop: full-screen hero, words on the left, kittens on the right */
+@media(min-width:1000px) and (min-aspect-ratio:5/4){
+.mh.mh-live{position:relative;height:100svh;min-height:600px;padding:0;overflow:hidden;text-align:left;background:#8d7f6c}
+.mh-live .mh-scene{position:absolute;inset:0;width:100%;aspect-ratio:auto;margin:0}
+.mh-scene img{object-position:right bottom}
+.mh-live .mh-scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(38,31,23,.86),rgba(38,31,23,.72) 28%,rgba(38,31,23,.3) 42%,transparent 54%),linear-gradient(#f8f3e9e6,#f8f3e900 130px)}
+.mh-live .mh-copy{position:absolute;z-index:2;left:clamp(24px,4.5vw,96px);top:50%;transform:translateY(-42%);width:min(36vw,560px);padding:0;color:#fbf6ec}
+.mh-live h1{color:#fbf6ec;font-size:clamp(2.6rem,min(4.4vw,9vh),5.2rem);margin:0 0 1rem}
+.mh-live .mh-eyebrow{color:#dcc08a}
+.mh-live .mh-rule{margin:0 0 1rem}
+.mh-live .mh-copy p{color:#efe8da;font-size:1.08rem;margin:0 0 1.4rem;max-width:40ch}
+.mh-live .btns{justify-content:flex-start}
+.mh-live .btns .btn{background:#e4c98f;border-color:#e4c98f;color:#1f332a}
+.mh-live .btns .btn.line{background:transparent;color:#fbf6ec}
+.mh.mh-live .mh-hint{position:absolute;z-index:2;left:clamp(24px,4.5vw,96px);bottom:1.4rem;margin:0;color:#efe8da}
+}
